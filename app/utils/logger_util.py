@@ -26,7 +26,7 @@ class LoggerUtil:
         env_mode = os.getenv("ENVIRONMENT", "development")
 
         # Create logger
-        logger = logging.getLogger("nlp_worker")
+        logger = logging.getLogger("activities_worker")
         logger.setLevel(logging.INFO)
 
         # Clear existing handlers to avoid duplicates

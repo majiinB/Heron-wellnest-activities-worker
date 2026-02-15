@@ -108,12 +108,7 @@ class QuestService:
                 f"Randomly selected {num_quests_to_assign} quests from {len(active_quests)} available quests"
             )
 
-            # Step 4: Delete old global daily quests before assigning new ones
-            deleted_count = await self.daily_quest_repo.delete_all_global_daily_quests()
-            if deleted_count > 0:
-                self.logger.info(f"Deleted {deleted_count} old global daily quests")
-
-            # Step 5: Create global daily quests
+            # Step 4: Create global daily quests
             assigned_quest_ids = []
             for quest_def in selected_quests:
                 quest_definition_id = quest_def.get('quest_definition_id')
@@ -143,8 +138,7 @@ class QuestService:
                 "success": True,
                 "message": f"Successfully assigned {success_count} daily quests",
                 "quests_assigned": success_count,
-                "quest_ids": assigned_quest_ids,
-                "deleted_old_quests": deleted_count
+                "quest_ids": assigned_quest_ids
             }
 
         except Exception as e:
