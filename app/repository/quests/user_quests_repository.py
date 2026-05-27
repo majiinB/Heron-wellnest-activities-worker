@@ -40,6 +40,28 @@ class UserQuestRepository:
         result = await fetch_one(query, {"user_quest_id": user_quest_id})
         return dict(result) if result else None
 
+    async def find_user_quest_by_owner_and_daily_quest(
+        self,
+        owner_id: str,
+        daily_quest_id: str
+    ) -> Optional[dict]:
+        """
+        Retrieves a user quest by owner and daily quest ID.
+
+        Args:
+            owner_id: The unique identifier of the quest owner.
+            daily_quest_id: The unique identifier of the daily quest.
+
+        Returns:
+            The user quest as a dict if found, otherwise None.
+        """
+        query = """
+            SELECT * FROM user_quests
+            WHERE owner_id = :owner_id AND daily_quest_id = :daily_quest_id
+        """
+        result = await fetch_one(query, {"owner_id": owner_id, "daily_quest_id": daily_quest_id})
+        return dict(result) if result else None
+
     async def find_user_quests_by_owner(
         self,
         owner_id: str
@@ -51,7 +73,7 @@ class UserQuestRepository:
             owner_id: The unique identifier of the quest owner.
 
         Returns:
-            A list of user quests for the owner as dicts.
+            A list of user quests as dicts.
         """
         query = """
             SELECT * FROM user_quests
@@ -147,31 +169,37 @@ class UserQuestRepository:
     async def create_user_quest(
         self,
         owner_id: str,
-        status: str = "pending"
+        daily_quest_id: str,
+        status: str = "pending",
+        expires_at: Optional[datetime] = None
     ) -> Optional[dict]:
         """
         Creates a new user quest.
 
         Args:
             owner_id: The UUID of the quest owner.
+            daily_quest_id: The UUID of the daily quest.
             status: The initial status of the quest (default: "pending").
+            expires_at: Optional expiration timestamp for the quest.
 
         Returns:
             The created user quest as a dict if successful, otherwise None.
         """
         query = """
             INSERT INTO user_quests (
-                owner_id, status
+                owner_id, daily_quest_id, status, expires_at
             )
             VALUES (
-                :owner_id, :status
+                :owner_id, :daily_quest_id, :status, :expires_at
             )
             RETURNING *
         """
 
         params = {
             "owner_id": owner_id,
-            "status": status
+            "daily_quest_id": daily_quest_id,
+            "status": status,
+            "expires_at": expires_at
         }
 
         async with SessionLocal() as session:
